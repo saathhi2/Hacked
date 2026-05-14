@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TERMINAL CORRUPTION - [CRITICAL]</title>
+    <style>
+        /* الأساسيات: شاشة كاملة، سوداء، بدون هوامش */
+        body, html {
+            background-color: #000;
+            color: #f00; /* لون الخطر الافتراضي */
+            font-family: 'Courier New', monospace;
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* لا يسمح بالهواري */
+            user-select: none; /* لا يسمح بتحديد النص */
+        }
+
+        /* حاوية القلتش الأساسية التي تهز الشاشة */
+        #glitch-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: global-shake 0.15s infinite; /* اهتزاز مستمر للشاشة */
+            pointer-events: none; /* لا تتداخل مع النقرات */
+        }
+
+        /* النص المركزي المجنون */
+        .system-failure {
+            position: relative;
+            font-size: 8vw;
+            font-weight: bold;
+            text-transform: uppercase;
+            text-align: center;
+            z-index: 100;
+            color: white;
+            text-shadow: 
+                -2px -2px #ff0000, 
+                 2px 2px #00fff9;
+            animation: text-glitch 1s infinite linear;
+        }
+
+        /* خطوط المسح الرأسية التي تغطي الشاشة */
+        .scanlines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                rgba(0,0,0,0) 0px,
+                rgba(0,0,0,0.4) 2px,
+                rgba(0,0,0,0) 4px
+            );
+            z-index: 200;
+            pointer-events: none;
+        }
+
+        /* اهتزاز الشاشة الكلي */
+        @keyframes global-shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            20% { transform: translate(-2px, -1px) rotate(-1deg); }
+            40% { transform: translate(-1px, 0px) rotate(1deg); }
+            60% { transform: translate(2px, 1px) rotate(0deg); }
+            80% { transform: translate(1px, -1px) rotate(1deg); }
+            100% { transform: translate(-1px, -2px) rotate(-1deg); }
+        }
+
+        /* قلتش النص المتطور (يستخدم طبقات pseudo-elements للتقطيع) */
+        @keyframes text-glitch {
+            0%, 100% { text-shadow: -2px -2px #ff0000, 2px 2px #00fff9; }
+            5% { text-shadow: -4px -4px #ff0000, 4px 4px #00fff9; transform: skewX(10deg); }
+            10% { text-shadow: 2px -4px #ff0000, -2px 4px #00fff9; transform: skewX(-5deg); }
+            15% { text-shadow: -6px 0px #ff0000, 6px 0px #00fff9; opacity: 0.8; }
+            20% { transform: translate(5px, 2px); }
+            25% { transform: translate(-5px, -2px); opacity: 1; }
+            30% { text-shadow: 2px 6px #ff0000, -2px -6px #00fff9; }
+            40% { text-shadow: -8px 2px #ff0000, 8px -2px #00fff9; transform: skewX(20deg); opacity: 0.5; }
+            45% { text-shadow: -2px -2px #ff0000, 2px 2px #00fff9; opacity: 1; transform: skewX(0); }
+        }
+
+        /* القلتش اللحظي العشوائي: تومض بألوان عشوائية */
+        .color-flash {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            background: rgba(255, 0, 0, 0.2);
+            mix-blend-mode: color-dodge;
+            animation: color-flash 0.5s steps(3) infinite;
+        }
+
+        @keyframes color-flash {
+            0% { background: rgba(255, 0, 0, 0.1); display: block; }
+            20% { background: rgba(0, 255, 255, 0.2); }
+            40% { background: transparent; display: none; }
+            60% { background: rgba(0, 255, 0, 0.1); }
+            80% { background: rgba(255, 0, 255, 0.2); }
+            100% { background: rgba(255, 255, 255, 0.1); }
+        }
+
+        /* نص التلميح الأولي */
+        #hint {
+            position: fixed;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            font-size: 1.5vw;
+            color: #555;
+            z-index: 500;
+        }
+
+    </style>
+</head>
+<body onclick="maximizeChaos()">
+
+    <div id="hint">إضغط في أي مكان لتنشيط القلتش الكامل...</div>
+
+    <div id="glitch-canvas">
+        <div class="system-failure">TERMINAL<br>FAILURE</div>
+    </div>
+    
+    <div class="scanlines"></div>
+    <div class="color-flash"></div>
+
+    <script>
+        // دالة تبدأ الفوضى بعد النقر (لتجنب قيود المتصفح)
+        function maximizeChaos() {
+            // إخفاء تلميح النقر
+            document.getElementById('hint').style.display = 'none';
+
+            // أولاً: تفعيل الصوت الغريب (الضجيج)
+            startNoise();
+
+            // ثانياً: تفعيل إضافة كتل القلتش العشوائية برمجياً
+            createRandomGlitches();
+        }
+
+        function createRandomGlitches() {
+            const canvas = document.getElementById('glitch-canvas');
+
+            // وظيفة لإضافة كتلة قلتش عشوائية
+            function addBlock() {
+                const block = document.createElement('div');
+                block.style.position = 'absolute';
+                block.style.background = Math.random() > 0.5 ? 'red' : 'cyan';
+                block.style.width = Math.random() * 50 + 'vw';
+                block.style.height = Math.random() * 20 + 'vh';
+                block.style.top = Math.random() * 100 + 'vh';
+                block.style.left = Math.random() * 100 + 'vw';
+                block.style.opacity = Math.random() * 0.7;
+                block.style.zIndex = '50';
+                
+                canvas.appendChild(block);
+
+                // إزالتها بسرعة
+                setTimeout(() => {
+                    canvas.removeChild(block);
+                }, Math.random() * 100); // تظهر بين 10 و 100 ميلي ثانية
+            }
+
+            // تكرار الإضافة بسرعة جنونية
+            setInterval(addBlock, 30); // 30 كتلة في الثانية
+        }
+
+        // دالة توليد الصوت (الضجيج الأبيض المتذبذب)
+        function startNoise() {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const bufferSize = audioCtx.sampleRate * 2; // ثانيتين من الضجيج
+            const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+
+            for (let i = 0; i < bufferSize; i++) {
+                output[i] = Math.random() * 2 - 1; // ضجيج أبيض
+            }
+
+            const whiteNoise = audioCtx.createBufferSource();
+            whiteNoise.buffer = noiseBuffer;
+            whiteNoise.loop = true;
+
+            // إضافة فلتر صوتي (جعل الصوت "مكتوماً" قليلاً لزيادة الغرابة)
+            const biquadFilter = audioCtx.createBiquadFilter();
+            biquadFilter.type = "lowpass";
+            biquadFilter.frequency.setValueAtTime(800, audioCtx.currentTime);
+
+            // تذبذب مستوى الصوت (تقطع الصوت)
+            const gainNode = audioCtx.createGain();
+            
+            // ربط العقد
+            whiteNoise.connect(biquadFilter);
+            biquadFilter.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            whiteNoise.start();
+
+            // جعل مستوى الصوت غير مستقر (يومض)
+            setInterval(() => {
+                gainNode.gain.setValueAtTime(Math.random() * 0.1, audioCtx.currentTime);
+            }, 40); // يتغير كل 40 ميلي ثانية
+        }
+    </script>
+</body>
+</html>
